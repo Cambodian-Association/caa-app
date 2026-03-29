@@ -1,0 +1,459 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  User, 
+  Users, 
+  MapPin, 
+  Phone, 
+  Mail, 
+  Calendar, 
+  CheckCircle, 
+  ClipboardList, 
+  Globe,
+  Plus,
+  Trash2,
+  LayoutDashboard,
+  ArrowLeft,
+  Printer,
+  Save,
+  ChevronRight,
+  ShieldCheck
+} from 'lucide-react';
+
+const App = () => {
+  const [view, setView] = useState('landing'); // landing, register, review, success, admin
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    address: '',
+    dob: '',
+    membershipType: 'individual',
+    khmerProficiency: 'fluent',
+    interests: [],
+    familyMembers: [],
+    agreedToTerms: false
+  });
+  const [registeredMembers, setRegisteredMembers] = useState([]);
+
+  // Logo asset from your upload
+  const logoUrl = "Letterhead Logo 2026-01.jpg";
+
+  // Persistent storage simulation
+  useEffect(() => {
+    const saved = localStorage.getItem('caa_members_v2');
+    if (saved) setRegisteredMembers(JSON.parse(saved));
+  }, []);
+
+  const handleInputChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData(prev => ({ 
+      ...prev, 
+      [name]: type === 'checkbox' ? checked : value 
+    }));
+  };
+
+  const addFamilyMember = () => {
+    setFormData(prev => ({
+      ...prev,
+      familyMembers: [...prev.familyMembers, { name: '', relation: '', age: '' }]
+    }));
+  };
+
+  const removeFamilyMember = (index) => {
+    const newFamily = [...formData.familyMembers];
+    newFamily.splice(index, 1);
+    setFormData(prev => ({ ...prev, familyMembers: newFamily }));
+  };
+
+  const updateFamilyMember = (index, field, value) => {
+    const newFamily = [...formData.familyMembers];
+    newFamily[index][field] = value;
+    setFormData(prev => ({ ...prev, familyMembers: newFamily }));
+  };
+
+  const finalizeRegistration = () => {
+    const newMember = { 
+      ...formData, 
+      id: `MEM-${Date.now()}`, 
+      registrationDate: new Date().toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' }) 
+    };
+    const updatedList = [newMember, ...registeredMembers];
+    setRegisteredMembers(updatedList);
+    localStorage.setItem('caa_members_v2', JSON.stringify(updatedList));
+    setView('success');
+  };
+
+  const Header = ({ showLogo = true }) => (
+    <header className="w-full py-4 px-4 bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+      <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
+        {showLogo && (
+          <img 
+            src={logoUrl} 
+            alt="Cambodian Association Auckland" 
+            className="h-12 md:h-16 object-contain cursor-pointer" 
+            onClick={() => setView('landing')}
+          />
+        )}
+        <div className="flex gap-3">
+          {view !== 'landing' && (
+            <button 
+              onClick={() => setView('landing')}
+              className="flex items-center gap-2 px-3 py-2 text-slate-600 hover:text-blue-800 font-medium transition-colors text-sm"
+            >
+              <ArrowLeft size={16} /> Home
+            </button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+
+  if (view === 'landing') {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col">
+        <main className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-4xl mx-auto w-full">
+          <div className="mb-12 animate-in fade-in zoom-in duration-700 w-full flex justify-center">
+            <img 
+              src={logoUrl} 
+              alt="CAA Auckland Official Logo" 
+              className="w-full max-w-2xl h-auto drop-shadow-xl rounded-xl border border-white p-4 bg-white" 
+            />
+          </div>
+          
+          <h1 className="text-3xl font-black text-blue-900 mb-4 tracking-tight uppercase">Membership Portal</h1>
+          <p className="text-lg text-slate-600 mb-10 max-w-2xl leading-relaxed">
+            Welcome to the official registration system for the Cambodian Association (Auckland) Inc. 
+            Join us in our mission to support and celebrate Khmer culture in New Zealand.
+          </p>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full max-w-xl">
+            <button 
+              onClick={() => setView('register')}
+              className="group flex flex-col items-center justify-center p-8 bg-red-600 hover:bg-red-700 text-white rounded-3xl shadow-xl transition-all hover:-translate-y-1 active:scale-95"
+            >
+              <ClipboardList size={40} className="mb-3 group-hover:scale-110 transition-transform" />
+              <span className="text-xl font-bold uppercase">Join Association</span>
+              <span className="text-sm opacity-80 mt-1 font-semibold">New Registration</span>
+            </button>
+            <button 
+              onClick={() => setView('admin')}
+              className="group flex flex-col items-center justify-center p-8 bg-white border-2 border-blue-900 text-blue-900 rounded-3xl shadow-lg transition-all hover:-translate-y-1 active:scale-95"
+            >
+              <LayoutDashboard size={40} className="mb-3 group-hover:scale-110 transition-transform" />
+              <span className="text-xl font-bold uppercase">Admin Area</span>
+              <span className="text-sm opacity-60 mt-1 font-semibold">Member Management</span>
+            </button>
+          </div>
+          
+          <footer className="mt-16 text-slate-400 text-sm italic">
+            © 2026 Cambodian Association (Auckland) Inc. Registered Charity CC12345.
+          </footer>
+        </main>
+      </div>
+    );
+  }
+
+  if (view === 'register') {
+    return (
+      <div className="min-h-screen bg-slate-100 flex flex-col pb-20">
+        <Header />
+        <div className="max-w-3xl mx-auto w-full mt-8 px-4">
+          <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+            <div className="bg-blue-900 p-8 text-white relative flex justify-between items-center">
+              <div className="z-10">
+                <h2 className="text-2xl font-black uppercase tracking-tight">Registration</h2>
+                <p className="opacity-80 text-sm">Step 1 of 2: Basic Details</p>
+              </div>
+              <User size={64} className="text-blue-800 opacity-50" />
+            </div>
+
+            <form onSubmit={(e) => { e.preventDefault(); setView('review'); }} className="p-8 space-y-8">
+              <div>
+                <h3 className="text-blue-900 font-bold uppercase tracking-widest text-xs mb-4 flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-900 flex items-center justify-center text-[10px]">1</div>
+                  Contact Information
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-500 uppercase ml-1 tracking-wider">First Name</label>
+                    <input required name="firstName" value={formData.firstName} onChange={handleInputChange} className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 transition-all outline-none" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-500 uppercase ml-1 tracking-wider">Last Name</label>
+                    <input required name="lastName" value={formData.lastName} onChange={handleInputChange} className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 transition-all outline-none" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-500 uppercase ml-1 tracking-wider">Email Address</label>
+                    <input required type="email" name="email" value={formData.email} onChange={handleInputChange} className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 transition-all outline-none" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-500 uppercase ml-1 tracking-wider">Phone Number</label>
+                    <input required name="phone" value={formData.phone} onChange={handleInputChange} className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 transition-all outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-blue-900 font-bold uppercase tracking-widest text-xs mb-4 flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-900 flex items-center justify-center text-[10px]">2</div>
+                  Membership Level
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {[
+                    { id: 'individual', label: 'Individual', price: '$20' },
+                    { id: 'family', label: 'Family', price: '$50' },
+                    { id: 'student', label: 'Senior/Student', price: '$10' },
+                  ].map(tier => (
+                    <div 
+                      key={tier.id}
+                      onClick={() => setFormData({...formData, membershipType: tier.id})}
+                      className={`relative p-5 rounded-2xl border-2 cursor-pointer transition-all ${
+                        formData.membershipType === tier.id 
+                        ? 'border-blue-600 bg-blue-50 ring-4 ring-blue-50 shadow-md' 
+                        : 'border-slate-100 hover:border-slate-300 bg-white'
+                      }`}
+                    >
+                      <div className="font-bold text-lg mb-1">{tier.label}</div>
+                      <div className="text-blue-800 font-black text-xl">{tier.price}<span className="text-xs font-normal text-slate-400">/yr</span></div>
+                      {formData.membershipType === tier.id && (
+                        <CheckCircle className="absolute top-3 right-3 text-blue-600" size={20} />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {formData.membershipType === 'family' && (
+                <div className="bg-blue-50 p-6 rounded-2xl border border-blue-100 space-y-4 animate-in slide-in-from-top duration-500">
+                  <div className="flex justify-between items-center">
+                    <h4 className="font-bold text-blue-900 flex items-center gap-2 uppercase text-xs tracking-widest"><Users size={16} /> Family Members</h4>
+                    <button type="button" onClick={addFamilyMember} className="px-3 py-1.5 bg-white text-blue-900 rounded-lg text-[10px] font-black shadow-sm hover:shadow-md flex items-center gap-1 border border-blue-200 uppercase">
+                      <Plus size={14} /> Add Person
+                    </button>
+                  </div>
+                  <div className="space-y-3">
+                    {formData.familyMembers.map((member, idx) => (
+                      <div key={idx} className="flex gap-2 items-center bg-white p-2 rounded-xl shadow-sm border border-blue-100">
+                        <input placeholder="Full Name" className="flex-1 p-2 text-sm outline-none" value={member.name} onChange={(e) => updateFamilyMember(idx, 'name', e.target.value)} />
+                        <input placeholder="Relation" className="w-24 p-2 text-sm outline-none border-l" value={member.relation} onChange={(e) => updateFamilyMember(idx, 'relation', e.target.value)} />
+                        <button type="button" onClick={() => removeFamilyMember(idx)} className="text-red-500 p-2 hover:bg-red-50 rounded-lg transition-colors"><Trash2 size={16} /></button>
+                      </div>
+                    ))}
+                    {formData.familyMembers.length === 0 && <p className="text-xs text-blue-400 italic text-center py-4">Click "Add Person" to include family members</p>}
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-6 border-t border-slate-100">
+                <button 
+                  type="submit" 
+                  className="w-full bg-red-600 hover:bg-red-700 text-white font-black py-4 rounded-2xl shadow-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2 uppercase tracking-widest"
+                >
+                  Review Details <ChevronRight size={20} />
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (view === 'review') {
+    return (
+      <div className="min-h-screen bg-slate-100 flex flex-col pb-20">
+        <Header />
+        <div className="max-w-2xl mx-auto w-full mt-8 px-4">
+          <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
+            <div className="bg-blue-900 p-8 text-white flex justify-between items-center">
+              <div>
+                <h2 className="text-2xl font-black uppercase tracking-tight">Confirmation</h2>
+                <p className="opacity-80 text-sm italic">Cambodian Association Auckland Inc.</p>
+              </div>
+              <ShieldCheck size={40} className="text-blue-400" />
+            </div>
+
+            <div className="p-8 space-y-6">
+              <div className="grid grid-cols-2 gap-y-4 text-sm border-b pb-6 border-slate-100">
+                <div className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Applicant Name</div>
+                <div className="font-bold text-slate-900 text-right">{formData.firstName} {formData.lastName}</div>
+                <div className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Contact Email</div>
+                <div className="font-bold text-slate-900 text-right">{formData.email}</div>
+                <div className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Tier Selected</div>
+                <div className="font-black text-blue-800 text-right uppercase tracking-wider">{formData.membershipType}</div>
+              </div>
+
+              {formData.familyMembers.length > 0 && (
+                <div className="space-y-2">
+                  <div className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Additional Members</div>
+                  <div className="bg-slate-50 rounded-xl p-4 divide-y">
+                    {formData.familyMembers.map((m, i) => (
+                      <div key={i} className="py-2 flex justify-between text-sm">
+                        <span className="font-bold">{m.name || "Unnamed"}</span>
+                        <span className="text-slate-500 text-xs italic">{m.relation || "N/A"}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="bg-amber-50 p-5 rounded-2xl border border-amber-200">
+                <label className="flex gap-4 cursor-pointer">
+                  <input 
+                    type="checkbox" 
+                    checked={formData.agreedToTerms} 
+                    onChange={(e) => setFormData({...formData, agreedToTerms: e.target.checked})}
+                    className="w-5 h-5 mt-0.5 rounded border-amber-400 accent-amber-600"
+                  />
+                  <div className="text-xs text-amber-900 leading-relaxed font-bold">
+                    I verify that all information provided is accurate and I agree to abide by the rules and regulations of the Cambodian Association (Auckland) Inc.
+                  </div>
+                </label>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3 pt-4">
+                <button 
+                  onClick={() => setView('register')}
+                  className="flex-1 py-4 px-6 border-2 border-slate-200 text-slate-600 font-bold rounded-2xl hover:bg-slate-50 transition-colors uppercase text-xs"
+                >
+                  Edit Information
+                </button>
+                <button 
+                  disabled={!formData.agreedToTerms}
+                  onClick={finalizeRegistration}
+                  className={`flex-1 py-4 px-6 font-black rounded-2xl shadow-xl transition-all flex items-center justify-center gap-2 uppercase tracking-widest ${
+                    formData.agreedToTerms 
+                    ? 'bg-blue-900 text-white active:scale-95' 
+                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                  }`}
+                >
+                  Final Submit <CheckCircle size={20} />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (view === 'success') {
+    return (
+      <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-1000">
+        <img 
+          src={logoUrl} 
+          alt="CAA Official Logo" 
+          className="h-24 md:h-32 mb-8 opacity-40 grayscale" 
+        />
+        <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-6">
+          <CheckCircle size={48} />
+        </div>
+        <h1 className="text-3xl font-black text-slate-900 mb-2 uppercase tracking-tighter">Registration Success</h1>
+        <p className="text-slate-500 max-w-sm mb-12 text-sm leading-relaxed">
+          Welcome to the **Cambodian Association (Auckland) Inc.**, <span className="text-blue-900 font-black">{formData.firstName}</span>. 
+          Your application has been logged.
+        </p>
+        
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-sm">
+          <button onClick={() => setView('landing')} className="flex items-center justify-center gap-2 py-4 bg-blue-900 text-white font-black rounded-2xl hover:bg-blue-950 shadow-lg transition-all active:scale-95 uppercase text-xs">
+            Back to Home
+          </button>
+          <button onClick={() => window.print()} className="flex items-center justify-center gap-2 py-4 border-2 border-slate-100 text-slate-600 font-bold rounded-2xl hover:bg-slate-50 transition-all uppercase text-xs">
+            <Printer size={18} /> Print Voucher
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (view === 'admin') {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col">
+        <Header />
+        <div className="max-w-6xl mx-auto w-full p-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+            <div className="flex items-center gap-4">
+              <img src={logoUrl} alt="CAA Logo Small" className="h-16 w-auto p-1 bg-white rounded-lg border border-slate-100 shadow-sm" />
+              <div>
+                <h1 className="text-2xl font-black text-blue-900 uppercase tracking-tight">Member Registry</h1>
+                <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Cambodian Association Auckland Inc.</p>
+              </div>
+            </div>
+            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex gap-10 items-center">
+              <div className="text-center">
+                <div className="text-3xl font-black text-blue-900">{registeredMembers.length}</div>
+                <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Entry</div>
+              </div>
+              <div className="h-10 w-[1px] bg-slate-100"></div>
+              <button 
+                onClick={() => {
+                  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(registeredMembers));
+                  const downloadAnchorNode = document.createElement('a');
+                  downloadAnchorNode.setAttribute("href",     dataStr);
+                  downloadAnchorNode.setAttribute("download", "CAA_Member_Export.json");
+                  document.body.appendChild(downloadAnchorNode);
+                  downloadAnchorNode.click();
+                  downloadAnchorNode.remove();
+                }}
+                className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-xl font-black text-xs hover:bg-blue-100 transition-all uppercase tracking-widest"
+              >
+                <Save size={16} /> Export
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead className="bg-slate-50 border-b border-slate-100">
+                  <tr>
+                    <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Member ID</th>
+                    <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Category</th>
+                    <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Contact Info</th>
+                    <th className="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Join Date</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-50">
+                  {registeredMembers.length === 0 ? (
+                    <tr>
+                      <td colSpan="4" className="px-8 py-20 text-center text-slate-300 italic font-medium">Database is currently empty.</td>
+                    </tr>
+                  ) : (
+                    registeredMembers.map(member => (
+                      <tr key={member.id} className="hover:bg-blue-50/50 transition-colors group">
+                        <td className="px-8 py-5">
+                          <div className="text-[9px] font-black text-blue-600 mb-0.5">{member.id}</div>
+                          <div className="font-black text-slate-900 uppercase tracking-tight">{member.firstName} {member.lastName}</div>
+                        </td>
+                        <td className="px-8 py-5">
+                          <span className={`inline-flex px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${
+                            member.membershipType === 'family' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'
+                          }`}>
+                            {member.membershipType}
+                          </span>
+                        </td>
+                        <td className="px-8 py-5">
+                          <div className="text-sm font-bold text-slate-700">{member.email}</div>
+                          <div className="text-xs text-slate-400 tracking-tighter">{member.phone}</div>
+                        </td>
+                        <td className="px-8 py-5">
+                          <div className="text-xs font-black text-slate-500 uppercase">{member.registrationDate}</div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+};
+
+export default App;
+
